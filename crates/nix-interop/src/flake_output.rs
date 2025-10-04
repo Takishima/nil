@@ -16,6 +16,7 @@ pub async fn eval_flake_output(
     watcher_tx: Option<watch::Sender<String>>,
     legacy: bool,
     memory_limit: Option<u64>,
+    impure: bool,
 ) -> Result<FlakeOutput> {
     let mut command = Command::new(nix_command);
     command
@@ -29,6 +30,7 @@ pub async fn eval_flake_output(
         ])
         .args(watcher_tx.is_some().then_some("-v"))
         .args(legacy.then_some("--legacy"))
+        .args(impure.then_some("--impure"))
         .arg(flake_url)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
@@ -157,7 +159,7 @@ mod tests {
     async fn eval_outputs() {
         let flake_url = FlakeUrl::new_path("./tests/test_flake");
         let (tx, rx) = watch::channel(String::new());
-        let output = eval_flake_output("nix".as_ref(), &flake_url, Some(tx), false, None)
+        let output = eval_flake_output("nix".as_ref(), &flake_url, Some(tx), false, None, false)
             .await
             .unwrap();
         // Even if the system is omitted, the attrpath is still printed in progress.
@@ -180,7 +182,7 @@ mod tests {
         let flake_url = FlakeUrl::new_path("./tests/oom_flake");
         // 64MiB. This should be large enough to start the Nix evaluator itself without crash.
         let limit = 64 << 20;
-        let err = eval_flake_output("nix".as_ref(), &flake_url, None, false, Some(limit))
+        let err = eval_flake_output("nix".as_ref(), &flake_url, None, false, Some(limit), false)
             .await
             .unwrap_err();
         assert!(err.is::<NixOutOfMemory>(), "expect OOM but got: {err}");

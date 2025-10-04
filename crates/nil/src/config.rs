@@ -85,6 +85,8 @@ pub struct Config {
     pub nix_flake_auto_eval_inputs: bool,
     #[parse("/nix/flake/nixpkgsInputName", default = Some("nixpkgs".into()))]
     pub nix_flake_nixpkgs_input_name: Option<String>,
+    #[parse("/nix/flake/impure")]
+    pub nix_flake_impure: bool,
 }
 
 impl Config {

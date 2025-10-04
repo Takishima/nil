@@ -686,6 +686,7 @@ impl Server {
                 Some(watcher_tx),
                 include_legacy,
                 config.nix_max_memory(),
+                config.nix_flake_impure,
             ));
             let ret = loop {
                 match tokio::time::timeout(PROGRESS_REPORT_PERIOD, eval_fut.as_mut()).await {
